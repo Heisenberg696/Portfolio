@@ -6,6 +6,24 @@ interface ExperienceEntry {
   responsibilities: string[];
   type?: string;
   tech?: string[];
+  url?: string;
+}
+
+interface ProjectEntry {
+  name: string;
+  subtitle: string;
+  description: string;
+  role?: string;
+  isNew?: boolean;
+  link: string;
+  demoVideo: string;
+  github: string;
+  githubClickable?: boolean;
+  image: string;
+  skills: string[];
+  technologies: string[];
+  featured: boolean;
+  highlights?: { title: string; text: string }[];
 }
 
 export const siteConfig = {
@@ -68,6 +86,8 @@ export const siteConfig = {
         "PostgreSQL",
         "SQL",
         "MongoDB",
+        "Redis",
+        "BullMQ",
         "Firebase (Auth, Firestore, Storage, Hosting, App Check)",
         "MySQL",
         "RESTful API design",
@@ -104,6 +124,28 @@ export const siteConfig = {
   },
 
   projects: [
+    {
+      name: "POS",
+      subtitle: "Point-of-Sale Backend API",
+      description:
+        "Backend for a multi-tenant point-of-sale system for small shops in Ghana: sales, stock, customer credit, staff roles and reports, with Paystack Mobile Money payments and offline-first sync.",
+      role: "Software engineer",
+      isNew: true,
+      link: "https://pos.eazworldgh.com/",
+      demoVideo: "",
+      github: "",
+      githubClickable: false,
+      image: "",
+      skills: ["Node.js", "Express", "TypeScript", "PostgreSQL", "Redis", "BullMQ", "Paystack", "JWT", "Zod", "Docker"],
+      technologies: ["Node.js", "Express", "TypeScript", "PostgreSQL", "Redis", "BullMQ", "Paystack", "JWT", "Zod", "Docker"],
+      featured: true,
+      highlights: [
+        { title: "Multi-tenant by design", text: "Every shop is its own business, with owner, manager and cashier roles." },
+        { title: "Mobile Money payments", text: "Paystack charges with signed, verified webhooks and background settlement." },
+        { title: "Offline-first sync", text: "Client-generated sale IDs and batch sync, so retries never save a sale twice." },
+        { title: "Reliable stock", text: "An append-only stock ledger enforced by database triggers, with sales and stock changed in one transaction." },
+      ],
+    },
     {
       name: "Voxta",
       subtitle: "Full-Stack Polling Application",
@@ -190,6 +232,7 @@ export const siteConfig = {
       company: "EazWorld",
       title: "Software Engineer",
       dateRange: "June 2026 - Present",
+      url: "https://www.eazworldgh.com/",
       description:
         "Co-developed a production web hosting, domain registration and e-commerce platform with an Express/MongoDB REST API and a Next.js 14 frontend.",
       responsibilities: [
@@ -207,6 +250,7 @@ export const siteConfig = {
       company: "Apsel",
       title: "Software Engineer",
       dateRange: "May 2026 - Present",
+      url: "https://apsel.shop/",
       description:
         "Built a delivery management system and co-developed a vendor platform across React/TypeScript, Firebase and Flutter.",
       responsibilities: [

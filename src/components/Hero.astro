@@ -1,9 +1,9 @@
 ---
 import { siteConfig } from "../config";
 
-const currentCompanies = siteConfig.experience
-  .filter((exp) => exp.dateRange.trimEnd().endsWith("Present"))
-  .map((exp) => exp.company);
+const currentRoles = siteConfig.experience.filter((exp) =>
+  exp.dateRange.trimEnd().endsWith("Present"),
+);
 ---
 
 <section id="hero" class="hero-section relative isolate mx-auto w-full max-w-[720px] px-5 py-8">
@@ -47,7 +47,26 @@ const currentCompanies = siteConfig.experience
       <div data-line="command" class="text-accent">
         <span>$</span> <span data-typed>cat status.txt</span><span data-cursor aria-hidden="true"></span>
       </div>
-      <div data-line="output" class="text-ink">Currently building at {currentCompanies.join(" and ")}</div>
+      <div data-line="output" class="text-ink">
+        Currently building at {currentRoles.map((exp, index) => (
+          <>
+            {exp.url ? (
+              <a
+                class="status-link text-accent"
+                href={exp.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${exp.company} website (opens in a new tab)`}
+              >
+                {exp.company}
+              </a>
+            ) : (
+              <span>{exp.company}</span>
+            )}
+            {index < currentRoles.length - 2 ? ", " : index === currentRoles.length - 2 ? " and " : ""}
+          </>
+        ))}
+      </div>
       <div data-line="output" class="text-ink">Accra, Ghana</div>
 
       <div data-line="command" class="text-accent">
@@ -110,6 +129,16 @@ const currentCompanies = siteConfig.experience
 </section>
 
 <style is:global>
+  .status-link {
+    text-decoration: none;
+    text-underline-offset: 3px;
+  }
+
+  .status-link:hover,
+  .status-link:focus-visible {
+    text-decoration: underline;
+  }
+
   .has-terminal-animation [data-line] {
     opacity: 0;
   }

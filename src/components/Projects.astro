@@ -2,99 +2,220 @@
 import { siteConfig } from "../config";
 import SectionHeader from "./SectionHeader.astro";
 
-const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
+type ProjectHighlight = { title: string; text: string };
+type Project = {
+  name: string;
+  subtitle?: string;
+  description: string;
+  role?: string;
+  isNew?: boolean;
+  link?: string;
+  demoVideo?: string;
+  github?: string;
+  githubClickable?: boolean;
+  image?: string;
+  skills?: string[];
+  highlights?: ProjectHighlight[];
+};
+
+const projects = (siteConfig.projects ?? []) as Project[];
+const hasProjects = projects.length > 0;
+const featuredProject = projects.find((project) => project.isNew);
+const standardProjects = featuredProject
+  ? projects.filter((project) => project !== featuredProject)
+  : projects;
 
 const imageSizes: Record<string, { width: number; height: number }> = {
   "/images/voxta.webp": { width: 1200, height: 527 },
   "/images/handi.webp": { width: 1200, height: 592 },
   "/images/afrotales.webp": { width: 1024, height: 1024 },
 };
+
+const readmeName = (name: string) =>
+  `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}/README.md`;
 ---
 
 {hasProjects && (
   <section id="projects" class="mx-auto w-full max-w-[720px] border-t border-line px-5 py-8">
     <SectionHeader title="Projects" />
 
-    <ul
-      class="relative left-1/2 mt-5 grid -translate-x-1/2 grid-cols-1 gap-5 lg:grid-cols-3"
+    <div
+      class="projects-breakout relative left-1/2 mt-5 -translate-x-1/2 space-y-5"
       style="width: min(1120px, calc(100vw - 3rem));"
     >
-      {siteConfig.projects.map((project) => {
-        const size = imageSizes[project.image] ?? { width: 1200, height: 675 };
-        const skills = project.skills ?? [];
-        const visibleSkills = skills.slice(0, 5);
-        const hiddenSkills = skills.slice(5);
-
-        return (
-        <li class="flex flex-col overflow-hidden rounded-[10px] border border-line bg-surface transition-colors duration-150 hover:border-accent-line-hover">
+      {featuredProject && (
+        <article class="featured-card overflow-hidden rounded-[10px] border border-line bg-surface transition-colors duration-150 hover:border-accent-line-hover">
           <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-alt px-3 py-2">
-            <span class="min-w-0 truncate font-mono text-small text-muted">{project.name.toLowerCase()}/README.md</span>
+            <span class="min-w-0 truncate font-mono text-small text-muted">{readmeName(featuredProject.name)}</span>
             <span
-              class:list={["h-1.5 w-1.5 shrink-0 rounded-full", project.link ? "bg-available" : "bg-muted"]}
+              class:list={["h-1.5 w-1.5 shrink-0 rounded-full", featuredProject.link ? "bg-available" : "bg-muted"]}
               aria-hidden="true"
             ></span>
           </div>
 
-          {project.image && (
-            <img
-              src={project.image}
-              alt={`${project.name} preview`}
-              width={size.width}
-              height={size.height}
-              loading="lazy"
-              decoding="async"
-              class="aspect-video w-full border-b border-line object-cover object-top"
-            />
-          )}
+          <div class="p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <h3 class="text-[1.5rem] font-semibold leading-tight text-ink">{featuredProject.name}</h3>
+                <p class="new-pill inline-flex items-center gap-2 rounded px-2 py-1 font-mono text-small text-accent">
+                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>New</span>
+                </p>
+              </div>
 
-          <div class="flex flex-1 flex-col p-5">
-            <div class="flex-1">
-              <h3 class="font-semibold">
-                {project.link ? (
-                  <a href={project.link} target="_blank" rel="noopener noreferrer">{project.name}</a>
-                ) : (
-                  project.name
-                )}
-              </h3>
-
-              {project.subtitle && <p class="text-muted">{project.subtitle}</p>}
-
-              <p class="line-clamp-4">{project.description}</p>
-
-              {skills.length > 0 && (
-                <div class="mt-4 flex flex-wrap gap-2">
-                  {visibleSkills.map((skill) => <span class="chip">{skill}</span>)}
-                  {hiddenSkills.length > 0 && (
-                    <span class="chip" title={hiddenSkills.join(", ")}>+{hiddenSkills.length}</span>
-                  )}
-                  <span class="sr-only">{skills.join(", ")}</span>
-                </div>
+              {featuredProject.link && (
+                <a
+                  class="live-btn inline-flex items-center gap-2 rounded-md border border-accent px-[0.9rem] py-[0.4rem] text-small text-accent no-underline"
+                  href={featuredProject.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${featuredProject.name} live site (opens in a new tab)`}
+                >
+                  <span>Live</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+                    <path d="M15 3h6v6" />
+                    <path d="M10 14 21 3" />
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  </svg>
+                </a>
               )}
             </div>
 
-            <div class="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-4 text-small">
-              {project.demoVideo && (
-                <a class="link-plain" href={project.demoVideo} target="_blank" rel="noopener noreferrer">Demo</a>
-              )}
-              {project.link && (
-                <a class="link-plain" href={project.link} target="_blank" rel="noopener noreferrer">Live</a>
-              )}
-              {project.github && (
-                project.githubClickable === false ? (
-                  <span class="text-muted">GitHub</span>
-                ) : (
-                  <a class="link-plain" href={project.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-                )
-              )}
-            </div>
+            {(featuredProject.subtitle || featuredProject.role) && (
+              <p class="mt-2 text-[0.875rem] text-muted">
+                {featuredProject.subtitle}{featuredProject.subtitle && featuredProject.role ? ` · ${featuredProject.role}` : featuredProject.role ?? ""}
+              </p>
+            )}
+
+            <p class="mt-4 max-w-[68ch] text-[#C9CED8]">{featuredProject.description}</p>
+
+            {(featuredProject.highlights ?? []).length > 0 && (
+              <div class="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
+                {(featuredProject.highlights ?? []).map((item) => (
+                  <div class="border-l-2 border-accent/40 pl-[0.875rem]">
+                    <p class="text-[0.9375rem] font-semibold text-ink">{item.title}</p>
+                    <p class="mt-1 text-[0.875rem] leading-[1.55] text-muted">{item.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {(featuredProject.skills ?? []).length > 0 && (
+              <div class="mt-6 flex flex-wrap gap-2">
+                {(featuredProject.skills ?? []).map((skill) => <span class="chip">{skill}</span>)}
+                <span class="sr-only">{(featuredProject.skills ?? []).join(", ")}</span>
+              </div>
+            )}
           </div>
-        </li>
-        );
-      })}
-    </ul>
+        </article>
+      )}
+
+      {standardProjects.length > 0 && (
+        <ul class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {standardProjects.map((project) => {
+            const image = project.image ?? "";
+            const size = imageSizes[image] ?? { width: 1200, height: 675 };
+            const skills = project.skills ?? [];
+            const visibleSkills = skills.slice(0, 5);
+            const hiddenSkills = skills.slice(5);
+
+            return (
+              <li class="flex flex-col overflow-hidden rounded-[10px] border border-line bg-surface transition-colors duration-150 hover:border-accent-line-hover">
+                <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-alt px-3 py-2">
+                  <span class="min-w-0 truncate font-mono text-small text-muted">{readmeName(project.name)}</span>
+                  <span
+                    class:list={["h-1.5 w-1.5 shrink-0 rounded-full", project.link ? "bg-available" : "bg-muted"]}
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                {image && (
+                  <img
+                    src={image}
+                    alt={`${project.name} preview`}
+                    width={size.width}
+                    height={size.height}
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-video w-full border-b border-line object-cover object-top"
+                  />
+                )}
+
+                <div class="flex flex-1 flex-col p-5">
+                  <div class="flex-1">
+                    <h3 class="font-semibold">
+                      {project.link ? (
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${project.name} live site (opens in a new tab)`}
+                        >
+                          {project.name}
+                        </a>
+                      ) : (
+                        project.name
+                      )}
+                    </h3>
+
+                    {project.subtitle && <p class="text-muted">{project.subtitle}</p>}
+                    <p class="line-clamp-4">{project.description}</p>
+
+                    {skills.length > 0 && (
+                      <div class="mt-4 flex flex-wrap gap-2">
+                        {visibleSkills.map((skill) => <span class="chip">{skill}</span>)}
+                        {hiddenSkills.length > 0 && (
+                          <span class="chip" title={hiddenSkills.join(", ")}>+{hiddenSkills.length}</span>
+                        )}
+                        <span class="sr-only">{skills.join(", ")}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-4 text-small">
+                    {project.demoVideo && (
+                      <a class="link-plain" href={project.demoVideo} target="_blank" rel="noopener noreferrer">Demo</a>
+                    )}
+                    {project.link && (
+                      <a
+                        class="link-plain"
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${project.name} live site (opens in a new tab)`}
+                      >
+                        Live
+                      </a>
+                    )}
+                    {project.github && (
+                      project.githubClickable === false ? (
+                        <span class="text-muted">GitHub</span>
+                      ) : (
+                        <a class="link-plain" href={project.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+                      )
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
 
     <p class="mt-8">
       <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer">More on GitHub</a>
     </p>
   </section>
 )}
+
+<style>
+  .new-pill {
+    background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .live-btn:hover,
+  .live-btn:focus-visible {
+    background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+</style>

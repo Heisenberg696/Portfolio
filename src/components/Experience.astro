@@ -26,8 +26,38 @@ const hasExperience = siteConfig.experience && siteConfig.experience.length > 0;
             ></span>
 
             <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-              <h3 class="font-semibold">
-                <span class="text-ink">{exp.title}</span><span class="text-muted"> · </span><span class="text-accent">{exp.company}</span>
+              <h3 class="min-w-0 font-semibold">
+                <span class="text-ink">{exp.title}</span><span class="text-muted"> · </span>
+                {exp.url ? (
+                  <a
+                    class="company-link inline-flex items-center gap-1 text-accent"
+                    href={exp.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${exp.company} website (opens in a new tab)`}
+                  >
+                    <span>{exp.company}</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      class="shrink-0"
+                    >
+                      <path d="M15 3h6v6" />
+                      <path d="M10 14 21 3" />
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span class="text-accent">{exp.company}</span>
+                )}
               </h3>
               <span class="font-mono text-small text-muted sm:whitespace-nowrap sm:text-right">{exp.dateRange}</span>
             </div>
@@ -75,3 +105,15 @@ const hasExperience = siteConfig.experience && siteConfig.experience.length > 0;
     </p>
   </section>
 )}
+
+<style>
+  .company-link {
+    text-decoration: none;
+    text-underline-offset: 3px;
+  }
+
+  .company-link:hover,
+  .company-link:focus-visible {
+    text-decoration: underline;
+  }
+</style>

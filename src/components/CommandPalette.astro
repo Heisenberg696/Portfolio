@@ -32,6 +32,17 @@ if (siteConfig.social.email) {
 }
 
 commands.push({ id: "resume", label: "Open resume", type: "link", href: siteConfig.resumeUrl });
+
+siteConfig.experience.forEach((exp) => {
+  if (exp.url) {
+    commands.push({
+      id: `open-${exp.company.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      label: `Open ${exp.company}`,
+      type: "link",
+      href: exp.url,
+    });
+  }
+});
 ---
 
 <dialog class="command-palette" aria-label="Command menu">
